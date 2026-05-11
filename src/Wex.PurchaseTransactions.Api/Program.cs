@@ -12,7 +12,7 @@ builder.Services.AddInfrastructureServices(builder.Configuration);
 
 var app = builder.Build();
 
-Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "data"));
+Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "data"));
 
 // Andrei's comment:
 // Apply EF migrations and create the SQLite database on startup
