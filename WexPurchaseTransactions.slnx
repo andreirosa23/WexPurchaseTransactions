@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Wex.PurchaseTransactions.Api/Wex.PurchaseTransactions.Api.csproj" />
+    <Project Path="src/Wex.PurchaseTransactions.Application/Wex.PurchaseTransactions.Application.csproj" />
+    <Project Path="src/Wex.PurchaseTransactions.Domain/Wex.PurchaseTransactions.Domain.csproj" />
+    <Project Path="src/Wex.PurchaseTransactions.Infrastructure/Wex.PurchaseTransactions.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wex.PurchaseTransactions.Api.IntegrationTests/Wex.PurchaseTransactions.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Wex.PurchaseTransactions.Application.Tests/Wex.PurchaseTransactions.Application.Tests.csproj" />
+    <Project Path="tests/Wex.PurchaseTransactions.Domain.Tests/Wex.PurchaseTransactions.Domain.Tests.csproj" />
+    <Project Path="tests/Wex.PurchaseTransactions.Infrastructure.Tests/Wex.PurchaseTransactions.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>
