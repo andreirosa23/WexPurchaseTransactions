@@ -1,17 +1,17 @@
 using FluentValidation;
-using Wex.PurchaseTransactions.Application.Interfaces;
 using Wex.PurchaseTransactions.Application.Dtos;
 using Wex.PurchaseTransactions.Application.Exceptions;
+using Wex.PurchaseTransactions.Application.Interfaces;
+using Wex.PurchaseTransactions.Domain.Converters;
 using Wex.PurchaseTransactions.Domain.Entities;
 using Wex.PurchaseTransactions.Domain.Exceptions;
-using Wex.PurchaseTransactions.Domain.Converters;
 
 namespace Wex.PurchaseTransactions.Application.Services;
 
 public sealed class PurchaseTransactionService(
-    IRepository<PurchaseTransaction> repository,
+    IRepository<PurchaseTransaction> purchaseTransactionRepository,
     IUnitOfWork unitOfWork,
-    IExchangeRate exchangeRates,
+    IExchangeRateService exchangeRateService,
     IValidator<CreatePurchaseTransactionRequest> createValidator)
     : IPurchaseTransactionService
 {
@@ -36,8 +36,18 @@ public sealed class PurchaseTransactionService(
             request.TransactionDate,
             request.AmountUsd);
 
-        await repository.AddAsync(transaction, cancellationToken);
+        await purchaseTransactionRepository.AddAsync(transaction, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return new(transaction.Id, transaction.Description, transaction.TransactionDate, transaction.AmountUsd);
+    }
+
+    public async Task<PurchaseTransactionDto> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var transaction = await purchaseTransactionRepository.GetByIdAsync(id, cancellationToken)
+            ?? throw new NotFoundException(nameof(PurchaseTransaction), id);
 
         return new(transaction.Id, transaction.Description, transaction.TransactionDate, transaction.AmountUsd);
     }
@@ -52,10 +62,10 @@ public sealed class PurchaseTransactionService(
             throw new ApplicationValidationException(nameof(targetCurrency), "Target currency is required.");
         }
 
-        var transaction = await repository.GetByIdAsync(id, cancellationToken)
+        var transaction = await purchaseTransactionRepository.GetByIdAsync(id, cancellationToken)
             ?? throw new NotFoundException(nameof(PurchaseTransaction), id);
 
-        var rate = await exchangeRates.GetRateAsync(targetCurrency.Trim(), transaction.TransactionDate, cancellationToken)
+        var rate = await exchangeRateService.GetRateAsync(targetCurrency.Trim(), transaction.TransactionDate, cancellationToken)
             ?? throw new ExchangeRateNotAvailableException(targetCurrency);
 
         var converted = CurrencyConverter.Convert(transaction, rate.Rate);

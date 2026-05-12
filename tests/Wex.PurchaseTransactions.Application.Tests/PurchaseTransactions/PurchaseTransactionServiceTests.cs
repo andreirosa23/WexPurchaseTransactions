@@ -16,7 +16,7 @@ public class PurchaseTransactionServiceTests
 
     private readonly Mock<IRepository<PurchaseTransaction>> _repo = new();
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IExchangeRate> _rates = new(); // IExchangeRate returns ExchangeRateDto
+    private readonly Mock<IExchangeRateService> _rates = new(); // IExchangeRate returns ExchangeRateDto
 
     private PurchaseTransactionService BuildSut() => new(
         _repo.Object,
@@ -68,6 +68,34 @@ public class PurchaseTransactionServiceTests
 
         var dto = await sut.CreateAsync(req);
         dto.Description.Should().HaveLength(50);
+    }
+
+    // ---------- GetById ----------
+
+    [Fact]
+    public async Task GetByIdAsync_ReturnsDto_WhenTransactionExists()
+    {
+        var sut = BuildSut();
+        var existing = PurchaseTransaction.Create("Lunch", AnyDate, 25.99m);
+        _repo.Setup(r => r.GetByIdAsync(existing.Id, It.IsAny<CancellationToken>())).ReturnsAsync(existing);
+
+        var dto = await sut.GetByIdAsync(existing.Id);
+
+        dto.Id.Should().Be(existing.Id);
+        dto.Description.Should().Be("Lunch");
+        dto.TransactionDate.Should().Be(AnyDate);
+        dto.AmountUsd.Should().Be(25.99m);
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_ThrowsNotFound_WhenTransactionMissing()
+    {
+        var sut = BuildSut();
+        _repo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+             .ReturnsAsync((PurchaseTransaction)null);
+
+        var act = async () => await sut.GetByIdAsync(Guid.NewGuid());
+        await act.Should().ThrowAsync<NotFoundException>();
     }
 
     // ---------- GetConverted ----------

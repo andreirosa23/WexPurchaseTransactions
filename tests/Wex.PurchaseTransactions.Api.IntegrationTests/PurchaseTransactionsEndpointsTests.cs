@@ -53,6 +53,47 @@ public class PurchaseTransactionsEndpointsTests : IClassFixture<WexApiFactory>
     }
 
     [Fact]
+    public async Task Post_ReturnsLocationHeader_PointingToGetById()
+    {
+        var client = _factory.CreateClient();
+        var create = await client.PostAsJsonAsync("/api/purchase-transactions",
+            new CreatePurchaseTransactionRequest("Coffee", new DateOnly(2025, 1, 15), 10m));
+        create.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var created = await create.Content.ReadFromJsonAsync<PurchaseTransactionDto>();
+        created.Should().NotBeNull();
+
+        create.Headers.Location.Should().NotBeNull();
+        create.Headers.Location!.PathAndQuery.Should().Contain(created!.Id.ToString());
+    }
+
+    [Fact]
+    public async Task GetById_ReturnsTransaction_WhenExists()
+    {
+        var client = _factory.CreateClient();
+        var create = await client.PostAsJsonAsync("/api/purchase-transactions",
+            new CreatePurchaseTransactionRequest("Lunch", new DateOnly(2025, 1, 15), 42.50m));
+        var created = await create.Content.ReadFromJsonAsync<PurchaseTransactionDto>();
+
+        var get = await client.GetAsync($"/api/purchase-transactions/{created!.Id}");
+        get.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var dto = await get.Content.ReadFromJsonAsync<PurchaseTransactionDto>();
+        dto.Should().NotBeNull();
+        dto!.Id.Should().Be(created.Id);
+        dto.Description.Should().Be("Lunch");
+        dto.AmountUsd.Should().Be(42.50m);
+    }
+
+    [Fact]
+    public async Task GetById_ReturnsNotFound_WhenIdUnknown()
+    {
+        var client = _factory.CreateClient();
+        var resp = await client.GetAsync($"/api/purchase-transactions/{Guid.NewGuid()}");
+        resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task GetConverted_ReturnsNotFound_WhenIdUnknown()
     {
         var client = _factory.CreateClient();

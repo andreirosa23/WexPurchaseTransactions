@@ -8,18 +8,27 @@ namespace Wex.PurchaseTransactions.Api.Controllers;
 [ApiController]
 [Route("api/purchase-transactions")]
 public sealed class PurchaseTransactionsController
-    (IPurchaseTransactionService service) : ControllerBase
+    (IPurchaseTransactionService purchaseTransactionService) : ControllerBase
 {
     [HttpPost]
     public async Task<ActionResult<PurchaseTransactionDto>> Create(
         [FromBody] CreatePurchaseTransactionRequest request,
         CancellationToken cancellationToken)
-        => StatusCode(StatusCodes.Status201Created, await service.CreateAsync(request, cancellationToken));
+    {
+        var dto = await purchaseTransactionService.CreateAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto);
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<PurchaseTransactionDto>> GetById(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Ok(await purchaseTransactionService.GetByIdAsync(id, cancellationToken));
 
     [HttpGet("{id:guid}/converted")]
     public async Task<ActionResult<ConvertedPurchaseTransactionDto>> GetConverted(
         [FromRoute] Guid id,
         [FromQuery][Required] string currency,
         CancellationToken cancellationToken)
-        => Ok(await service.GetConvertedAsync(id, currency, cancellationToken));
+        => Ok(await purchaseTransactionService.GetConvertedAsync(id, currency, cancellationToken));
 }

@@ -25,7 +25,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddOptions<TreasuryRatesOfExchangeOptions>()
             .Bind(configuration.GetSection(TreasuryRatesOfExchangeOptions.SectionName));
 
-        services.AddHttpClient<IExchangeRate, ExchangeRateService>((sp, client) =>
+        services.AddHttpClient<IExchangeRateService, ExchangeRateService>((sp, client) =>
         {
             var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<TreasuryRatesOfExchangeOptions>>().Value;
             client.BaseAddress = new Uri(options.BaseUrl);

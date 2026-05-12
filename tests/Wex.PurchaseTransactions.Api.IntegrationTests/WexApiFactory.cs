@@ -38,8 +38,8 @@ public sealed class WexApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<AppDbContext>();
             services.AddDbContext<AppDbContext>(o => o.UseSqlite(_connection));
 
-            services.RemoveAll<IExchangeRate>();
-            services.AddSingleton<IExchangeRate>(ExchangeRates);
+            services.RemoveAll<IExchangeRateService>();
+            services.AddSingleton<IExchangeRateService>(ExchangeRates);
         });
     }
 
@@ -53,7 +53,7 @@ public sealed class WexApiFactory : WebApplicationFactory<Program>
     }
 }
 
-public sealed class StubExchangeRateProvider : IExchangeRate
+public sealed class StubExchangeRateProvider : IExchangeRateService
 {
     private readonly Dictionary<string, ExchangeRateDto> _rates = new(StringComparer.OrdinalIgnoreCase);
 

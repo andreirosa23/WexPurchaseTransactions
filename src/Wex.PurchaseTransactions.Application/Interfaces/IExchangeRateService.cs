@@ -2,7 +2,7 @@ using Wex.PurchaseTransactions.Application.Dtos;
 
 namespace Wex.PurchaseTransactions.Application.Interfaces;
 
-public interface IExchangeRate
+public interface IExchangeRateService
 {
     Task<ExchangeRateDto> GetRateAsync(
         string currency,

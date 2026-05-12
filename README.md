@@ -30,6 +30,9 @@ Stores a new purchase transaction.
 
 **Response `201 Created`**
 
+Headers:
+- `Location: /api/purchase-transactions/3fa85f64-5717-4562-b3fc-2c963f66afa6`
+
 ```json
 {
   "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
@@ -38,6 +41,33 @@ Stores a new purchase transaction.
   "amountUsd": 12.50
 }
 ```
+
+---
+
+### GET /api/purchase-transactions/{id}
+
+Retrieves a stored transaction by its ID.
+
+**Path parameter**
+
+| Parameter | Type   | Description                     |
+|-----------|--------|---------------------------------|
+| `id`      | `guid` | The transaction ID to retrieve. |
+
+**Response `200 OK`**
+
+```json
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "description": "Coffee",
+  "transactionDate": "2025-01-15",
+  "amountUsd": 12.50
+}
+```
+
+| Status | Cause                  |
+|--------|------------------------|
+| `404`  | Transaction not found. |
 
 ---
 

@@ -8,6 +8,10 @@ public interface IPurchaseTransactionService
         CreatePurchaseTransactionRequest request,
         CancellationToken cancellationToken = default);
 
+    Task<PurchaseTransactionDto> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
+
     Task<ConvertedPurchaseTransactionDto> GetConvertedAsync(
         Guid id,
         string targetCurrency,

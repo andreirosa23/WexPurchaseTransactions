@@ -13,7 +13,7 @@ namespace Wex.PurchaseTransactions.Infrastructure.Services;
 public sealed class ExchangeRateService(
     HttpClient httpClient,
     IMemoryCache cache,
-    IOptions<TreasuryRatesOfExchangeOptions> options) : IExchangeRate
+    IOptions<TreasuryRatesOfExchangeOptions> options) : IExchangeRateService
 {
     private const string Fields = "country_currency_desc,exchange_rate,record_date";
     private readonly TreasuryRatesOfExchangeOptions _options = options.Value;
